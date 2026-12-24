@@ -72,6 +72,23 @@ test('snippet expansions are pasted exactly as configured', async () => {
   assert.equal(st.hist[0].out, 'Hello const x = 42;');
 });
 
+test('snippet triggers take precedence over voice commands and allow punctuation', async () => {
+  const { finish, st } = processingApi();
+  st.snips = [
+    { trigger: 'new line', text: 'line break' },
+    { trigger: 'press enter', text: 'enter key' },
+    { trigger: 'code.', text: 'const x = 42;' }
+  ];
+
+  await finish('say new line now', 1);
+  await finish('say press enter', 1);
+  await finish('code.', 1);
+
+  assert.equal(st.hist[2].out, 'Say line break now.');
+  assert.equal(st.hist[1].out, 'Say enter key');
+  assert.equal(st.hist[0].out, 'const x = 42;');
+});
+
 test('corrections and spoken lists are not rewritten by a style prompt', async () => {
   const { finish, st } = processingApi();
 
