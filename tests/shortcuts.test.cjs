@@ -102,7 +102,7 @@ test('enabled second binding is passed to the Windows watcher', async () => {
 });
 
 if (process.platform === 'win32') {
-  test('generated Windows watcher parses and its keyboard hook compiles', () => {
+  test('generated Windows watcher compiles and dispatches overlapping shortcuts', () => {
     const { api } = createHarness();
     const script = api.holdScript();
     const csharp = script.match(/\$cs=@'\r?\n([\s\S]*?)\r?\n'@/)?.[1];
@@ -110,10 +110,22 @@ if (process.platform === 'win32') {
     const psPath = path.join(os.tmpdir(), `voxa-shortcuts-${process.pid}.ps1`);
     const csPath = path.join(os.tmpdir(), `voxa-shortcuts-${process.pid}.cs`);
     fs.writeFileSync(psPath, script);
-    fs.writeFileSync(csPath, csharp);
+    fs.writeFileSync(csPath, `${csharp}
+public static class MatchRuntimeChecks {
+  public static int[] Run() {
+    int[][] bindings = new int[][] { new int[] { 160, 164 }, new int[] { 161, 164 } };
+    return new int[] {
+      KH.Match(bindings, new int[] { 160, 164 }),
+      KH.Match(bindings, new int[] { 161, 164 }),
+      KH.Match(bindings, new int[] { 160 }),
+      KH.Match(bindings, new int[] { 164 }),
+      KH.Match(bindings, new int[] { 160, 161, 164 })
+    };
+  }
+}`);
     try {
       execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
-        '$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile($env:VOXA_PS_PATH,[ref]$tokens,[ref]$errors);if($errors.Count){$errors|ForEach-Object{Write-Error $_};exit 1};Add-Type -ReferencedAssemblies System.Windows.Forms -Path $env:VOXA_CS_PATH'
+        '$tokens=$null;$errors=$null;[void][System.Management.Automation.Language.Parser]::ParseFile($env:VOXA_PS_PATH,[ref]$tokens,[ref]$errors);if($errors.Count){$errors|ForEach-Object{Write-Error $_};exit 1};Add-Type -ReferencedAssemblies System.Windows.Forms -Path $env:VOXA_CS_PATH;$actual=[MatchRuntimeChecks]::Run();if(($actual -join ",") -ne "0,1,-1,-1,0"){throw "Unexpected binding results: $actual"}'
       ], { env: { ...process.env, VOXA_PS_PATH: psPath, VOXA_CS_PATH: csPath }, stdio: 'pipe' });
     } finally {
       fs.rmSync(psPath, { force: true });
