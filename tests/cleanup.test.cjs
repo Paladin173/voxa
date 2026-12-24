@@ -83,10 +83,12 @@ test('snippet triggers take precedence over voice commands and allow punctuation
   await finish('say new line now', 1);
   await finish('say press enter', 1);
   await finish('code.', 1);
+  await finish('code.js', 1);
 
-  assert.equal(st.hist[2].out, 'Say line break now.');
-  assert.equal(st.hist[1].out, 'Say enter key');
-  assert.equal(st.hist[0].out, 'const x = 42;');
+  assert.equal(st.hist[3].out, 'Say line break now.');
+  assert.equal(st.hist[2].out, 'Say enter key');
+  assert.equal(st.hist[1].out, 'const x = 42;');
+  assert.equal(st.hist[0].out, 'Code.js.');
 });
 
 test('corrections and spoken lists are not rewritten by a style prompt', async () => {
