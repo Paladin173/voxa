@@ -63,8 +63,12 @@ test('voice newline commands still work with deterministic cleanup', async () =>
   const { finish, st } = processingApi();
 
   await finish('hello new line world', 1);
+  await finish('new line hello', 1);
+  await finish('new paragraph hello', 1);
 
-  assert.equal(st.hist[0].out, 'Hello\nWorld.');
+  assert.equal(st.hist[2].out, 'Hello\nWorld.');
+  assert.equal(st.hist[1].out, '\nHello.');
+  assert.equal(st.hist[0].out, '\n\nHello.');
 });
 
 test('legacy prompt and style settings are discarded when loading saved data', async () => {
