@@ -49,6 +49,29 @@ test('ordinary dictation uses deterministic cleanup without an AI rewrite', asyn
   assert.equal(Object.hasOwn(st.hist[0], 'mode'), false);
 });
 
+test('meaningful discourse phrases are preserved', async () => {
+  const { finish, st } = processingApi();
+
+  await finish('I mean it', 1);
+  await finish('You know the answer', 1);
+  await finish('It is sort of ready', 1);
+
+  assert.equal(st.hist[2].out, 'I mean it.');
+  assert.equal(st.hist[1].out, 'You know the answer.');
+  assert.equal(st.hist[0].out, 'It is sort of ready.');
+});
+
+test('snippet expansions are pasted exactly as configured', async () => {
+  const { finish, st } = processingApi();
+  st.snips = [{ trigger: 'code snippet', text: 'const x = 42;' }];
+
+  await finish('code snippet', 1);
+  await finish('hello code snippet', 1);
+
+  assert.equal(st.hist[1].out, 'const x = 42;');
+  assert.equal(st.hist[0].out, 'Hello const x = 42;');
+});
+
 test('corrections and spoken lists are not rewritten by a style prompt', async () => {
   const { finish, st } = processingApi();
 
