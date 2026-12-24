@@ -21,7 +21,7 @@ Hold to talk · Hands-free (double-tap to lock) · Auto clean-up · Backtrack ("
 
 Closing the window keeps Voxa running in the system tray. Right-click the tray icon to quit.
 
-During an NSIS update, the installer requests a normal shutdown from the exact installed Voxa executable. If Voxa cannot be verified as stopped within 20 seconds, the update aborts; close Voxa manually and try again.
+During an NSIS update, the installer requests a normal shutdown from the exact installed Voxa executable. If Voxa cannot be verified as stopped before the installer timeout, the update aborts; close Voxa manually and try again.
 
 ## Privacy
 
